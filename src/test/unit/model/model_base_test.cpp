@@ -177,6 +177,39 @@ struct mock_model : public stan::model::model_base {
 #endif
 };
 
+TEST(model, modelBaseSizedtypesUnsupported) {
+  mock_model model(0);
+  const stan::model::model_base& base = model;
+  EXPECT_THROW(base.get_constrained_sizedtypes(), std::logic_error);
+  EXPECT_THROW(base.get_unconstrained_sizedtypes(), std::logic_error);
+  try {
+    base.get_constrained_sizedtypes();
+  } catch (const std::logic_error& e) {
+    EXPECT_STREQ("get_constrained_sizedtypes() is not supported by this model",
+                 e.what());
+  }
+  try {
+    base.get_unconstrained_sizedtypes();
+  } catch (const std::logic_error& e) {
+    EXPECT_STREQ("get_unconstrained_sizedtypes() is not supported by this "
+                 "model",
+                 e.what());
+  }
+}
+
+TEST(model, modelBaseSizedtypesOverride) {
+  struct metadata_model : mock_model {
+    metadata_model() : mock_model(0) {}
+    std::string get_constrained_sizedtypes() const override { return "[]"; }
+    std::string get_unconstrained_sizedtypes() const override {
+      throw std::runtime_error("metadata failure");
+    }
+  } model;
+  const stan::model::model_base* base = &model;
+  EXPECT_EQ("[]", base->get_constrained_sizedtypes());
+  EXPECT_THROW(base->get_unconstrained_sizedtypes(), std::runtime_error);
+}
+
 TEST(model, modelBaseInheritance) {
   // check that prob_grad inheritance works
   mock_model m(17);

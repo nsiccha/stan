@@ -110,6 +110,13 @@ struct mock_model : public stan::model::model_base_crtp<mock_model> {
                          std::ostream* msgs = nullptr) const override {}
 };
 
+TEST(model, modelBaseCrtpSizedtypesUnsupported) {
+  mock_model model(0);
+  const stan::model::model_base& base = model;
+  EXPECT_THROW(base.get_constrained_sizedtypes(), std::logic_error);
+  EXPECT_THROW(base.get_unconstrained_sizedtypes(), std::logic_error);
+}
+
 TEST(model, modelBaseInheritance) {
   // check that base_model and prob_grad inheritance works
   mock_model m(17);

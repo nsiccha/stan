@@ -9,6 +9,7 @@
 #include <stan/model/prob_grad.hpp>
 #include <stan/services/util/create_rng.hpp>
 #include <ostream>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -63,6 +64,43 @@ class model_base : public prob_grad {
    * @return model name
    */
   virtual std::vector<std::string> model_compile_info() const = 0;
+
+  /**
+   * Return JSON describing the constrained types of parameters, transformed
+   * parameters, and generated quantities, in declaration order. Each entry
+   * contains its name, declaration block, and recursive sized type. Dimensions
+   * are evaluated using this model's data and transformed data; empty arrays
+   * and matrices retain their dimensions, and tuple elements remain distinct.
+   * This query does not evaluate the model, transformed parameters, or
+   * generated quantities.
+   *
+   * Generated models implement this method directly, including when derived
+   * through model_base_crtp. Models without this capability remain usable by
+   * other services but throw when queried; an empty output list is not an
+   * indication of unsupported metadata.
+   *
+   * @return JSON array of output declarations
+   * @throws std::logic_error if the model does not provide sized-type metadata
+   */
+  virtual std::string get_constrained_sizedtypes() const {
+    throw std::logic_error(
+        "get_constrained_sizedtypes() is not supported by this model");
+  }
+
+  /**
+   * Return JSON describing the unconstrained types of parameters, transformed
+   * parameters, and generated quantities, in declaration order. The format
+   * and evaluation rules are those of get_constrained_sizedtypes(), but
+   * parameter types reflect their unconstrained representation (for example,
+   * a simplex of length K is represented by a vector of length K - 1).
+   *
+   * @return JSON array of output declarations
+   * @throws std::logic_error if the model does not provide sized-type metadata
+   */
+  virtual std::string get_unconstrained_sizedtypes() const {
+    throw std::logic_error(
+        "get_unconstrained_sizedtypes() is not supported by this model");
+  }
 
   /**
    * Set the specified argument to sequence of parameters, transformed

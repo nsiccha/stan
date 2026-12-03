@@ -5,6 +5,14 @@ Note: these are the release notes for the stan-dev/stan repository.
 Further changes may arise at the interface level (stan-dev/{rstan,
 pystan, cmdstan}) and math library level (stan-dev/math).
 
+v2.40.1 (unreleased fork)
+======================================================================
+
+ - Expose constrained and unconstrained recursive sized-type JSON through
+   model_base. Dimensions come from the bound model instance, including empty
+   containers and tuples. Models without metadata support throw std::logic_error.
+   Recompile models and consumers together after this virtual-interface change.
+
 v2.40.0 (16 September 2026)
 ======================================================================
 
