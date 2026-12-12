@@ -27,20 +27,28 @@ void expect_vector(const rapidjson::Value& type, int length) {
   EXPECT_EQ(length, type["length"].GetInt());
 }
 
-void expect_tuple(const rapidjson::Value& type, int n, int k) {
+void expect_two_field_tuple(const rapidjson::Value& type) {
   ASSERT_TRUE(type.IsObject());
   ASSERT_TRUE(type.HasMember("name"));
+  ASSERT_TRUE(type["name"].IsString());
   EXPECT_STREQ("tuple", type["name"].GetString());
   ASSERT_TRUE(type.HasMember("element_types"));
   const auto& elements = type["element_types"];
   ASSERT_TRUE(elements.IsArray());
   ASSERT_EQ(2, elements.Size());
+  ASSERT_TRUE(type.HasMember("num_elements"));
+  const auto& count = type["num_elements"];
+  ASSERT_TRUE(count.IsString());
+  ASSERT_EQ(std::to_string(elements.Size()),
+            std::string(count.GetString(), count.GetStringLength()));
+}
+
+void expect_nested_tuple(const rapidjson::Value& type, int n, int k) {
+  ASSERT_NO_FATAL_FAILURE(expect_two_field_tuple(type));
+  const auto& elements = type["element_types"];
   expect_matrix(elements[0], n, 0);
-  ASSERT_TRUE(elements[1].HasMember("element_types"));
-  EXPECT_STREQ("tuple", elements[1]["name"].GetString());
+  ASSERT_NO_FATAL_FAILURE(expect_two_field_tuple(elements[1]));
   const auto& nested = elements[1]["element_types"];
-  ASSERT_TRUE(nested.IsArray());
-  ASSERT_EQ(2, nested.Size());
   EXPECT_STREQ("real", nested[0]["name"].GetString());
   expect_vector(nested[1], k);
 }
@@ -84,10 +92,11 @@ void expect_metadata(const std::string& json, int n, int k, int a, int j,
   EXPECT_STREQ("array", metadata[7]["type"]["name"].GetString());
   EXPECT_EQ(0, metadata[7]["type"]["length"].GetInt());
   expect_matrix(metadata[8]["type"], j, 0);
-  expect_tuple(metadata[9]["type"], n, k);
+  ASSERT_NO_FATAL_FAILURE(expect_nested_tuple(metadata[9]["type"], n, k));
   EXPECT_STREQ("array", metadata[10]["type"]["name"].GetString());
   EXPECT_EQ(a, metadata[10]["type"]["length"].GetInt());
-  expect_tuple(metadata[10]["type"]["element_type"], n, k);
+  ASSERT_NO_FATAL_FAILURE(
+      expect_nested_tuple(metadata[10]["type"]["element_type"], n, k));
   EXPECT_STREQ("real", metadata[11]["type"]["name"].GetString());
 }
 
