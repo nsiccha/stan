@@ -3,14 +3,14 @@
   "line": {
     "repo": "nsiccha/stan",
     "ref": "dogfood",
-    "sha": "ddf3ab9f8cf6fdad7ad3e532a23540f9f7706b26"
+    "sha": "bd6c3ddfb576447b719ccc744d283ff453d6a0a3"
   },
   "upstream": {
     "repo": "stan-dev/stan",
     "ref": "master",
     "sha": "a6806ef8477a7b5f65b27449ec33528c162bc024"
   },
-  "prepared_at": "2026-12-12T12:33:28Z",
+  "prepared_at": "2026-12-19T04:33:07Z",
   "problems": [
     {
       "id": "model-base-sizedtypes",
@@ -68,6 +68,24 @@
           ],
           "result": "passed",
           "detail": "The original run on the fork passed all 11 tests. Four covered model_base, three covered model_base_crtp, two used a generated model and two checked the version. The generated model rejects during numerical evaluation, so querying metadata also tests that those blocks do not run."
+        },
+        {
+          "base": "a6806ef8477a7b5f65b27449ec33528c162bc024",
+          "native_build": "Stan 2.40.1 fork bd6c3ddfb, stanc 2.40.0, Clang 21.1.8, Stan Math 5252d51d4",
+          "tests": [
+            "src/test/unit/model/model_base_sizedtypes_test.cpp"
+          ],
+          "result": "passed",
+          "detail": "Both generated-model tests passed. The test-only follow-up bd6c3ddfb checks that the string num_elements matches the length of element_types at both levels of a nested tuple, including the element type of an empty array. It does not change the runtime fix in ddf3ab9f or draft PR #3466."
+        },
+        {
+          "base": "ddf3ab9f8cf6fdad7ad3e532a23540f9f7706b26",
+          "native_build": "C++ comparison of the tuple checks in ddf3ab9f and bd6c3ddfb",
+          "tests": [
+            "Tuple field counts in constrained and unconstrained metadata for arrays of length 0 and 2"
+          ],
+          "result": "passed",
+          "detail": "Both test helpers accepted all four valid outputs. At each of four tuple positions per output, the comparison removed the count or substituted a wrong string, a number, or a string with an embedded null byte and trailing text. The old helper accepted all 64 malformed cases. The new helper rejected all 64."
         },
         {
           "base": "18cc374bb95f15f556ca2af0941aab934053e5be",
